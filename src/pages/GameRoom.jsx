@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, ChevronRight, CircleHelp, Copy, Crown, Gamepad2, MessageCircle, RotateCcw, Send, ShieldCheck, Sparkles, Swords, Users, Wifi, X, Mic, MicOff, Lock, Trophy } from 'lucide-react'
@@ -303,7 +302,8 @@ function GameRoom() {
       }
 
       if (data.action === 'reset_game') {
-        api(`/api/rooms/${code}/rematch/`)
+        // The new round already exists on the server, so only reload the room (GET).
+        api(`/api/rooms/${code}/`)
           .then(next => {
             setRoom(next)
             setMarked(new Set(next.marked_numbers || []))
@@ -640,7 +640,8 @@ function GameRoom() {
     setRematchBusy(true)
 
     try {
-      const data = await api(`/api/rooms/${code}/rematch/`)
+      // The rematch endpoint changes data, so it must be called with POST.
+      const data = await api(`/api/rooms/${code}/rematch/`, { method: 'POST' })
 
       setResultDismissed(false)
       setRoom(data)
